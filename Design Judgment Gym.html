@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design Judgment Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Sans:ital,wght@0,300..800;1,300..800&display=swap">
+<style>
+/* Layout: a solid blue command bar over a white training desk. Brief on the left, work on the right; stacks on phones. One deliberate light look: blue and white, with black and grey type. */
+:root {
+  --bg: #FFFFFF;
+  --panel: #FFFFFF;
+  --tint: #F3F6FC;
+  --tint-2: #E4ECFB;
+  --line: #DCE2EC;
+  --ink: #0A0D14;
+  --ink-2: #2D333E;
+  --muted: #646B78;
+  --blue: #1D4ED8;
+  --blue-deep: #1239A6;
+  --on-blue: #FFFFFF;
+  --mark: rgba(29, 78, 216, .15);
+  --font: "Funnel Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --r: 12px;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; letter-spacing: -0.01em; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--blue); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+a { color: var(--blue); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* header */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--blue); color: var(--on-blue); }
+.top-row { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; padding-block: 12px; }
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand b { font-size: 19px; font-weight: 800; }
+.brand span { font-size: 12.5px; opacity: .8; }
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; }
+nav.tabs a { text-decoration: none; color: var(--on-blue); opacity: .82; font-weight: 600; padding: 7px 13px; border-radius: 999px; white-space: nowrap; }
+nav.tabs a:hover { opacity: 1; background: var(--blue-deep); }
+nav.tabs a[aria-current="page"] { opacity: 1; color: var(--blue); background: var(--on-blue); }
+.meta-row { display: flex; gap: 14px; align-items: center; font-size: 12.5px; white-space: nowrap; }
+.meta-row strong { font-weight: 700; }
+.save { display: inline-flex; align-items: center; gap: 6px; opacity: .92; }
+.save::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--on-blue); }
+.save.busy::before { opacity: .45; }
+
+main { padding-block: 28px 64px; }
+.mk { background: linear-gradient(transparent 50%, var(--mark) 50%, var(--mark) 94%, transparent 94%); padding: 0 .1em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+h1, h2, h3, h4 { text-wrap: balance; margin: 0; }
+.eyebrow { font-size: 12.5px; font-weight: 600; color: var(--blue); }
+.lede { max-width: 64ch; color: var(--muted); margin: 8px 0 0; font-size: 15.5px; }
+.view-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.view-head h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; line-height: 1.12; }
+
+.btn { border: 1px solid var(--line); background: var(--panel); padding: 9px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--blue); color: var(--blue); }
+.btn.primary { background: var(--blue); color: var(--on-blue); border-color: var(--blue); }
+.btn.primary:hover { background: var(--blue-deep); color: var(--on-blue); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--blue); padding-inline: 6px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); background: var(--panel); white-space: nowrap; text-decoration: none; }
+.chip.on { background: var(--tint-2); border-color: transparent; color: var(--blue-deep); }
+.chip button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--muted); font-size: 15px; line-height: 1; }
+button.chip { cursor: pointer; }
+button.chip:hover { border-color: var(--blue); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* train */
+.desk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+.brief { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); display: grid; gap: 16px; }
+.brief-card { background: var(--tint); border-radius: var(--r); padding: 22px; display: grid; gap: 14px; }
+.brief-card h2 { font-size: 25px; font-weight: 800; line-height: 1.15; }
+.brief-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.diff { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.read { font-size: 16px; line-height: 1.6; margin: 0; color: var(--ink-2); }
+.ask { font-size: 16.5px; line-height: 1.55; margin: 0; padding: 12px 14px; border-left: 3px solid var(--blue); background: var(--panel); border-radius: 0 8px 8px 0; font-weight: 500; }
+.artifact { border: 1px dashed var(--muted); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; background: var(--panel); }
+.artifact p { font-style: italic; margin: 0; font-size: 15px; color: var(--ink-2); }
+.brief-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.byo { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 10px; }
+.byo textarea { min-height: 120px; }
+.byo input { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 9px 12px; }
+
+.work { display: grid; gap: 18px; min-width: 0; }
+.work-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.timer { font-variant-numeric: tabular-nums; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.timer .t { font-size: 18px; font-weight: 700; min-width: 4ch; }
+.timer.late .t { color: var(--blue); }
+.lens-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lens-notes { display: grid; gap: 6px; font-size: 14px; color: var(--ink-2); background: var(--tint); border-radius: 8px; padding: 12px 14px; }
+.lens-notes a { font-weight: 600; text-decoration: none; }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 18px 14px; display: grid; gap: 8px; }
+.step-head { display: flex; gap: 12px; align-items: baseline; }
+.step-num { font-size: 13px; color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums; }
+.step h3 { font-size: 17px; font-weight: 700; }
+.step .q { color: var(--muted); font-size: 14px; margin: 0; max-width: 64ch; }
+textarea { width: 100%; min-height: 92px; resize: vertical; border: 1px solid var(--line); background: var(--tint); border-radius: 8px; padding: 10px 12px; font-size: 15.5px; line-height: 1.55; }
+textarea:focus { border-color: var(--blue); outline: none; background: var(--panel); box-shadow: 0 0 0 3px var(--mark); }
+.wc { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.submit-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.status { font-size: 13.5px; color: var(--muted); }
+.status.err { color: var(--ink); font-weight: 600; }
+
+/* result */
+.result { background: var(--panel); border: 2px solid var(--blue); border-radius: var(--r); padding: 22px; display: grid; gap: 20px; }
+.verdict { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.level-badge { font-weight: 800; font-size: 30px; line-height: 1; color: var(--blue); }
+.level-badge small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+.verdict p { flex: 1 1 260px; margin: 0; font-size: 17px; font-weight: 500; }
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 112px minmax(0, 1fr) 76px; gap: 10px; align-items: center; font-size: 13.5px; }
+.track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.track i { height: 10px; border-radius: 2px; background: var(--tint-2); }
+.track i.f { background: var(--blue); }
+.bar .lv { font-size: 12.5px; color: var(--muted); }
+.r-sec { display: grid; gap: 8px; }
+.r-sec h4 { font-size: 14.5px; font-weight: 700; }
+.r-sec ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; color: var(--ink-2); }
+.r-sec li span { color: var(--muted); }
+.reframe { font-size: 16.5px; line-height: 1.6; margin: 0; }
+.pushback { background: var(--tint); border-radius: 8px; padding: 16px; display: grid; gap: 10px; }
+.pushback .who { font-size: 12.5px; font-weight: 600; color: var(--blue); }
+.pushback .pq { font-size: 16.5px; margin: 0; font-weight: 700; }
+.pushback textarea { background: var(--panel); }
+.reply-out { font-size: 15px; white-space: pre-wrap; margin: 0; color: var(--ink-2); }
+.notice { background: var(--tint); border-radius: var(--r); padding: 18px 20px; display: grid; gap: 10px; }
+.notice ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; color: var(--ink-2); }
+.self { display: grid; gap: 10px; }
+.self label { display: grid; grid-template-columns: 112px minmax(0, 1fr) 76px; gap: 10px; align-items: center; font-size: 13.5px; }
+.self input[type=range] { width: 100%; accent-color: var(--blue); }
+
+/* cases & lenses grid */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 10px; align-content: start; text-align: left; }
+button.card { cursor: pointer; }
+button.card:hover { border-color: var(--blue); }
+.card h3 { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+.card .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.done { font-size: 12.5px; color: var(--blue); font-weight: 600; }
+.lens-q { font-size: 16px; margin: 0; color: var(--ink); font-weight: 500; }
+.lens-meta { display: grid; gap: 4px; font-size: 13.5px; color: var(--ink-2); }
+.lens-meta b { font-weight: 600; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* lenses overview */
+.why { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 22px; margin-bottom: 28px; }
+.why-main { background: var(--blue); color: var(--on-blue); border-radius: var(--r); padding: 24px; display: grid; gap: 12px; }
+.why-main h2 { font-size: 22px; font-weight: 800; }
+.why-main p { margin: 0; font-size: 15.5px; opacity: .95; max-width: 62ch; }
+.why-side { background: var(--tint); border-radius: var(--r); padding: 22px; display: grid; gap: 10px; align-content: start; }
+.why-side h3 { font-size: 16px; font-weight: 700; }
+.why-side ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14.5px; color: var(--ink-2); }
+.sec-title { font-size: 20px; font-weight: 800; margin: 34px 0 12px; }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--tint); font-weight: 700; color: var(--ink-2); }
+tr:last-child td { border-bottom: 0; }
+td a { font-weight: 600; text-decoration: none; }
+
+/* lens detail */
+.back { display: inline-flex; gap: 6px; font-weight: 600; text-decoration: none; margin-bottom: 18px; }
+.lens-hero { display: grid; gap: 10px; margin-bottom: 26px; max-width: 820px; }
+.lens-hero h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; line-height: 1.05; }
+.big-q { font-size: clamp(19px, 2.6vw, 24px); font-weight: 600; line-height: 1.35; margin: 4px 0 0; }
+.lens-body { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 30px; align-items: start; }
+.lens-main { display: grid; gap: 26px; min-width: 0; }
+.lens-main section { display: grid; gap: 10px; }
+.lens-main h2 { font-size: 18px; font-weight: 800; }
+.lens-main p { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: 68ch; }
+.steps-ol { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
+.steps-ol li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
+.steps-ol li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--tint-2); color: var(--blue-deep); font-weight: 700; font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.steps-ol b { color: var(--ink); }
+.example { background: var(--tint); border-left: 3px solid var(--blue); border-radius: 0 var(--r) var(--r) 0; padding: 16px 18px; display: grid; gap: 8px; }
+.example p { font-size: 15.5px; }
+.example .lbl { font-size: 12.5px; font-weight: 700; color: var(--blue); }
+.traps { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15.5px; color: var(--ink-2); max-width: 68ch; }
+.lens-aside { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); display: grid; gap: 14px; }
+.aside-box { border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; }
+.aside-box h3 { font-size: 14.5px; font-weight: 700; }
+.aside-box p, .aside-box li { margin: 0; font-size: 14px; color: var(--ink-2); }
+.aside-box ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.aside-box a { text-decoration: none; font-weight: 600; }
+.pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pager a { text-decoration: none; display: grid; gap: 2px; font-weight: 700; }
+.pager a span { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.pager a.nx { text-align: right; margin-left: auto; }
+
+/* progress */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.stat { background: var(--tint); border-radius: var(--r); padding: 14px 16px; }
+.stat .n { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat .l { font-size: 12.5px; color: var(--muted); }
+.prog { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 22px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 14px; }
+.panel h2 { font-size: 18px; font-weight: 800; }
+.radar { width: 100%; max-width: 380px; margin: 0 auto; display: block; }
+.radar text { font-family: var(--font); font-size: 11px; fill: var(--muted); }
+.hist { display: grid; }
+.hist details { border-top: 1px solid var(--line); }
+.hist details:first-child { border-top: 0; }
+.hist summary { display: grid; grid-template-columns: 64px minmax(0, 1fr) 76px; gap: 12px; padding: 11px 0; align-items: baseline; font-size: 14px; cursor: pointer; list-style: none; }
+.hist summary::-webkit-details-marker { display: none; }
+.hist summary:hover .ttl { color: var(--blue); }
+.hist .d { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hist .ttl { font-weight: 600; }
+.hist .h { color: var(--muted); font-size: 13px; display: block; font-weight: 400; }
+.hist .lvl { font-weight: 700; text-align: right; color: var(--blue); }
+.hist .result { margin-bottom: 14px; border-width: 1px; }
+.next { border-left: 3px solid var(--blue); padding-left: 14px; display: grid; gap: 8px; }
+.empty { color: var(--muted); font-size: 15px; margin: 0; }
+.note { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .desk, .prog, .why, .lens-body { grid-template-columns: minmax(0, 1fr); }
+  .brief, .lens-aside { position: static; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+  .bar, .self label { grid-template-columns: 92px minmax(0, 1fr); }
+  .bar .lv, .self label .lv { grid-column: 2; }
+  .hist summary { grid-template-columns: 56px minmax(0, 1fr); }
+  .hist .lvl { grid-column: 2; text-align: left; }
+  .meta-row { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result { animation: rise .3s ease-out; }
+  @keyframes rise { from { transform: translateY(6px); } to { transform: none; } }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand"><b>Design Judgment Gym</b><span>critical thinking reps</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#train" data-v="train">Train</a>
+      <a href="#cases" data-v="cases">Cases</a>
+      <a href="#lenses" data-v="lenses">Lenses</a>
+      <a href="#progress" data-v="progress">Progress</a>
+    </nav>
+    <div class="meta-row"><span id="streak"></span><span class="save" id="save" role="status">Saved in this browser</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-train"></section>
+  <section id="v-cases" hidden></section>
+  <section id="v-lenses" hidden></section>
+  <section id="v-progress" hidden></section>
+</main>
+
+<script>
+(() => {
+const SKILLS = [
+  { k: "framing", n: "Framing" },
+  { k: "assumptions", n: "Assumptions" },
+  { k: "tradeoffs", n: "Trade-offs" },
+  { k: "evidence", n: "Evidence" },
+  { k: "scrutiny", n: "AI scrutiny" },
+  { k: "communication", n: "Communication" }
+];
+const SKILL_NAME = Object.fromEntries(SKILLS.map(s => [s.k, s.n]));
+const LEVELS = ["", "Junior", "Mid", "Senior", "Staff", "Principal"];
+const HISTORY_CAP = 60;
+
+const STEPS = [
+  { k: "reframe", t: "Reframe the problem", q: "Write the real problem in one sentence, in your own words, not the brief's. Who is struggling, with what, and why does it matter to the business?", ph: "The real problem is…" },
+  { k: "assumptions", t: "Hunt your assumptions", q: "List 3 things you're assuming are true. Mark the riskiest one, and say how you'd check it cheaply.", ph: "1. I'm assuming…\n2.\n3.\nRiskiest: … because …" },
+  { k: "options", t: "Options and trade-offs", q: "Give at least two directions. For each, what does it gain, and what does it cost or give up?", ph: "Option A: … gains … but costs …\nOption B: …" },
+  { k: "evidence", t: "Evidence and signals", q: "What data or result would prove you wrong? What would you measure, and when would you know?", ph: "I'd know I'm wrong if…" },
+  { k: "recommendation", t: "Your call", q: "Make a recommendation a VP could act on today. Lead with the decision, then the reason, then the risk you're accepting.", ph: "I recommend… because… The risk is…" }
+];
+
+const CASES = [
+  { id: "ai-dashboard", type: "Ambiguous brief", diff: 2, skills: ["framing", "scrutiny", "tradeoffs"],
+    title: "Add AI to the expense dashboard",
+    context: "You're the lead designer at a B2B expense management SaaS used by finance teams at 200 to 2,000 person companies. Two competitors announced AI assistants last month.",
+    brief: "Your VP of Product messages you: “We need an AI assistant in the dashboard by end of Q1. Sales says we're losing deals without it. Can you have concepts by Friday?”",
+    notice: ["“Losing deals without AI” is a claim to verify. Ask Sales which deals, and what buyers actually asked for.", "Starts from the finance team's job (closing the books, catching policy violations) instead of from a chat box.", "Treats a wrong answer in finance as costly: an assistant that misreports spend loses trust faster than it builds it.", "Separates the sales need (a story to demo) from the user need, and designs for both on purpose.", "Defines success beyond usage, e.g. hours saved at month-end close or fewer missed violations."] },
+  { id: "onboarding-drop", type: "Metric mystery", diff: 3, skills: ["evidence", "assumptions", "scrutiny"],
+    title: "Shorter onboarding, fewer signups",
+    context: "Consumer fitness app. Last sprint you shipped a redesign that cut onboarding from 5 steps to 3.",
+    brief: "Signup completion fell from 62% to 48% in the two weeks since launch. The PM wants to revert tomorrow. Leadership asks you what happened.",
+    notice: ["Checks whether traffic mix changed in the same window. A new ad campaign or channel can drop completion on its own.", "Asks whether “completion” is still measured the same way. Did the tracking event move when the steps changed?", "Finds which step loses people now, instead of treating onboarding as one number.", "Looks downstream: are the users who do finish activating and retaining better or worse?", "Proposes a cheap way to decide (a holdback or split test) rather than reverting on a before/after comparison."] },
+  { id: "ai-persona", type: "AI output audit", diff: 1, skills: ["scrutiny", "evidence", "communication"],
+    title: "The AI persona everyone likes",
+    context: "Your team is designing a grocery delivery app for Bengaluru and Pune. A PM generated a persona with an AI tool and put it in the kickoff deck.",
+    artifact: "Meet Priya, 28. Priya is a busy working professional who values convenience and quality. She is tech-savvy and loves discovering new brands. Her pain points: not enough time, too many choices, and inconsistent delivery. Priya wants a seamless, personalized shopping experience that fits her lifestyle.",
+    brief: "The team wants Priya to guide every design decision next quarter. You're asked to sign off.",
+    notice: ["Every trait is generic. Swap “groceries” for any product and it still reads true, so it can't settle a design argument.", "No evidence sits behind any line: no interviews, order data, or support tickets.", "It misses what drives grocery behaviour: household size, who cooks, UPI vs cash on delivery, monthly stock-up vs daily top-up, gated-society delivery access.", "It hides a contradiction: “too many choices” next to “loves discovering new brands”.", "Offers a fast fix: 5 to 8 quick interviews or order-data segments, then rewrite the persona as testable statements."] },
+  { id: "cancel-flow", type: "Ethics under pressure", diff: 2, skills: ["tradeoffs", "communication", "framing"],
+    title: "Make cancelling harder",
+    context: "Subscription meal-kit startup. Churn is 9% a month and the growth lead's bonus depends on cutting it.",
+    brief: "Growth asks you to design a cancel flow with four retention screens, a hidden “cancel anyway” link, and a mandatory phone call for annual plans.",
+    notice: ["Names the regulatory risk. India's 2023 guidelines on dark patterns, and click-to-cancel rules elsewhere, target exactly this.", "Separates retention from obstruction. Pause, skip a week, downgrade, and fixing the stated reason are retention. Hidden links are obstruction.", "Shows what obstruction does to the numbers: blocked cancels become chargebacks, bad reviews, and lower win-back rates.", "Uses the cancel flow as research. The reasons people give are the real churn roadmap.", "Frames the pushback in the growth lead's terms (net revenue retention, refund costs), not only ethics."] },
+  { id: "cold-start", type: "Product strategy", diff: 3, skills: ["framing", "assumptions", "tradeoffs"],
+    title: "New restaurants nobody trusts",
+    context: "Food delivery app expanding into Tier-2 cities like Indore and Coimbatore. 60% of listed restaurants have fewer than 5 ratings.",
+    brief: "Orders from unrated restaurants are 4x lower. The business team wants to hide restaurants with no ratings until they get some.",
+    notice: ["Spots the loop: hidden restaurants can never collect ratings.", "Asks what trust needs here: hygiene, consistency, delivery time, price, and offline local reputation.", "Brings in other signals: repeat-order rate, local popularity, verified kitchen photos, a “new on the app” frame.", "Considers risk reversal, like a first-order guarantee, to lower the cost of trying.", "Weighs the restaurant side: partners who get no orders leave, which shrinks choice for everyone."] },
+  { id: "forty-screens", type: "AI output audit", diff: 2, skills: ["scrutiny", "evidence", "communication"],
+    title: "Forty polished screens in one day",
+    context: "A junior designer used an AI design tool to generate 40 high-fidelity screens for a new insurance claims flow. Stakeholders loved the demo.",
+    brief: "The engineering manager wants your approval today so the team can start building next sprint.",
+    notice: ["Polish is not validation. Nobody has tested whether a claimant can finish the flow.", "Checks what generated screens usually skip: error, empty, loading and partial states, failed document uploads, and what happens when a claim is rejected.", "Looks for consistency debt: 40 screens may use 40 slightly different components that don't match the design system.", "Checks accessibility and regulated copy (policy terms, consent) instead of assuming the tool got them right.", "Proposes an approval path, not a veto: pick the critical path, test it with 5 users this week, approve in slices."] },
+  { id: "a11y-deadline", type: "Prioritization", diff: 2, skills: ["tradeoffs", "evidence", "communication"],
+    title: "30 accessibility issues, two weeks",
+    context: "Government services portal for bill payments and certificates. An audit found 30 WCAG issues two weeks before launch.",
+    brief: "The team can fix about 10 before the date. The PM asks you to pick which 10 and explain why to the steering committee.",
+    notice: ["Ranks by impact on finishing a task. Anything that stops a screen-reader or keyboard user from paying a bill comes first.", "Weighs how many people hit each issue: login and payment over a rarely used FAQ page.", "Names public-sector legal obligations that make some fixes non-negotiable.", "Rejects “fix 10, ignore 20” and proposes a dated plan for the rest plus an accessible fallback channel.", "Explains it in the committee's terms: excluded citizens, complaints, and reputational risk."] },
+  { id: "big-client", type: "Stakeholder conflict", diff: 3, skills: ["framing", "tradeoffs", "communication"],
+    title: "The client who pays 22% of revenue",
+    context: "B2B HR software. Your largest client, 22% of annual revenue, is threatening not to renew.",
+    brief: "They demand a custom five-level approval workflow, built exactly to their spec, within 8 weeks. Sales has already said yes.",
+    notice: ["Looks past the spec to the need. What are five levels protecting against: fraud, audit, budget control?", "Checks whether other clients share the need, so a configurable feature could serve many instead of one.", "Counts the real cost: maintaining a one-off branch, and what gets cut from the roadmap.", "Proposes a middle path (configurable approval rules) and a way to validate it with the client in week one.", "Raises the process problem: Sales committing scope without product input."] },
+  { id: "ab-diwali", type: "Metric mystery", diff: 3, skills: ["evidence", "scrutiny", "assumptions"],
+    title: "The checkout test that “won”",
+    context: "E-commerce app. A new checkout layout was tested against the old one.",
+    brief: "The variant shows +4% conversion, p = 0.04, after 5 days. The test ran during the Diwali sale. Leadership wants it live for everyone tomorrow.",
+    notice: ["Five sale days are not a normal week. Festive shoppers behave differently, so the result may not hold.", "Asks whether the team checked daily and stopped when it looked good. Peeking inflates false wins.", "Asks how many variants or metrics were compared. With several, p = 0.04 is weak.", "Looks downstream: returns, cancellations, refused cash-on-delivery orders, and order value, not just conversion.", "Suggests a rerun, or a 10% holdback for two normal weeks, before full rollout."] },
+  { id: "ai-synthesis", type: "AI output audit", diff: 2, skills: ["scrutiny", "evidence", "framing"],
+    title: "An AI summary of 12 interviews",
+    context: "You ran 12 user interviews for a personal finance app. A teammate pasted the transcripts into an AI tool to save time.",
+    artifact: "Key findings: 1) Users want more features to manage their money. 2) Users prefer a cleaner, simpler UI. 3) Security is very important to users. 4) Most users are satisfied with the app overall but see room for improvement.",
+    brief: "Your manager wants to use these four findings to set next quarter's roadmap.",
+    notice: ["Findings 1 and 2 pull against each other, and the summary doesn't say who wants which.", "Every finding would fit any app. None points to a decision.", "Summaries like this flatten minority signals, which is often where the opportunity is: the two people who quit, the odd workaround.", "Stated preferences (“wants more features”) are weaker than behaviour observed in the sessions.", "Proposes going back to the transcripts: tag quotes, count by segment, and link every claim to evidence."] },
+  { id: "support-tickets", type: "Ambiguous brief", diff: 1, skills: ["framing", "evidence", "tradeoffs"],
+    title: "Tickets up 30%, so add a chatbot",
+    context: "Mid-size travel booking platform. Support ticket volume rose 30% this quarter.",
+    brief: "Leadership asks you to design an AI chatbot to deflect tickets before they reach agents.",
+    notice: ["Asks why tickets rose before choosing a fix. A new bug, a policy change, or simply more bookings each need a different answer.", "Groups tickets by reason. A few causes usually create most of the volume.", "Separates deflection from resolution. A bot that blocks people from agents lowers tickets and raises anger.", "Measures what matters: repeat contacts, time to resolve, refund disputes, satisfaction.", "Considers fixing the top cause in the product, which removes those tickets for good."] },
+  { id: "make-modern", type: "Ambiguous brief", diff: 1, skills: ["framing", "assumptions", "communication"],
+    title: "“Make the homepage more modern”",
+    context: "A regional bank's website. The CMO recently saw a competitor's redesign.",
+    brief: "The brief you received, in full: “Our homepage feels outdated. Make it more modern. Launch in six weeks.”",
+    notice: ["Treats “modern” as a symptom and asks what it stands for: trust with younger customers, more online account openings, fewer branch visits?", "Finds what's failing now with data: which tasks people come to do and where they drop off.", "Asks who said it feels outdated: customers, the CMO, or a side-by-side with a competitor.", "Defines success before pixels, e.g. account-opening starts or task completion.", "Keeps a bank's constraints in view: trust signals, regulatory disclosures, accessibility."] }
+];
+
+const LENSES = [
+  { id: "first-principles", n: "First principles", skill: "framing",
+    q: "If we started from zero, what would we actually need to solve?",
+    what: "Strip the problem down to what must be true, ignoring how it's usually solved.",
+    when: "The brief arrives with a solution already attached.",
+    why: "Most briefs are solutions in disguise: “add a filter panel”, “build a chatbot”. AI tools are very good at executing whatever solution you hand them, so the person who questions the solution itself adds the most value. First-principles thinking separates the real constraints from the habits and copied patterns, which is where better options come from.",
+    origin: "Aristotle described a first principle as “the first basis from which a thing is known”. Scientists and engineers use it to avoid reasoning by analogy (“competitors did X, so we should too”). It's widely discussed today in product and startup circles as a way to escape industry convention.",
+    steps: ["<b>Park the proposed solution.</b> Write it down, then set it aside so it stops steering you.", "<b>State the outcome.</b> What has to change for the user and for the business? Use plain words and, if you can, a number.", "<b>List what must be true.</b> Real constraints only: physics, law, money, time, human behaviour you've observed.", "<b>Separate constraints from conventions.</b> “We need a settings page” is usually a convention. “Bank users must re-authenticate to move money” is a constraint.", "<b>Rebuild options</b> from the real constraints, then compare them with the original solution."],
+    example: "Brief: “Add a filter panel to search.” Going to first principles, the real need is that people must find one right product among 4,000, and they know what they want in their own words, not the catalogue's attribute names. That opens options beyond filters: better default sorting, guided questions, natural-language search, or curated collections. Filters may still win, but now it's a choice, not an assumption.",
+    traps: ["Going so deep you never ship. Stop once you've found the constraints that change the decision.", "Mistaking your own preference for a fundamental truth.", "Ignoring constraints that are real but invisible to design, like legal, operations or support capacity."],
+    pairs: ["jtbd", "five-whys", "assumption-map"],
+    read: ["Shane Parrish and Rhiannon Beaubien, “The Great Mental Models, Volume 1” (2019), chapter on first principles thinking."] },
+  { id: "five-whys", n: "Five whys", skill: "framing",
+    q: "Why is this happening, and why is that happening?",
+    what: "Ask why repeatedly until you reach a cause you can act on.",
+    when: "A symptom is being treated as the problem.",
+    why: "Teams under pressure fix the first visible symptom. Asking why a few times in a row moves you from symptom to cause, and causes are where a design change can remove a problem instead of patching it. It's one of the quickest ways to sound senior in a meeting, because you redirect effort to the thing that actually matters.",
+    origin: "Developed by Sakichi Toyoda and made part of the Toyota Production System by Taiichi Ohno, who described asking “why” five times whenever a problem appeared on the factory floor. Five is a rule of thumb, not a requirement.",
+    steps: ["<b>State the symptom precisely</b>, with a number if possible: “Support tickets rose 30% this quarter.”", "<b>Ask why, and answer with evidence</b>, not guesses. Look at the data, tickets or recordings.", "<b>Repeat</b> until you reach something the team can change. That usually takes three to five rounds.", "<b>Check the chain backwards</b> with “therefore”: each cause should lead to the next effect.", "<b>Branch when needed.</b> Most problems have more than one cause, so follow the two or three biggest."],
+    example: "Tickets are up 30%. Why? 40% of new tickets ask “where is my refund?” Why? Refunds take 7 days and the app shows no status. Why? Refund status lives in the finance system and was never exposed in the app. Action: show a refund tracker in the booking screen. That removes a large share of tickets for good, which a chatbot would only deflect.",
+    traps: ["Stopping at a person (“Ravi made a mistake”). Ask why the system let that mistake happen.", "Following one chain when there are several causes.", "Filling in answers from intuition instead of data."],
+    pairs: ["first-principles", "source-check", "second-order"],
+    read: ["Taiichi Ohno, “Toyota Production System: Beyond Large-Scale Production” (1988)."] },
+  { id: "jtbd", n: "Jobs to be done", skill: "framing",
+    q: "What is the person trying to get done, and what are they hiring this for?",
+    what: "Describe the progress a person is trying to make, not the feature they asked for.",
+    when: "Requests are phrased as features (“add a chatbot”).",
+    why: "People don't want features; they want progress in a specific situation. When you frame work around the job, you can judge any solution, including ones AI generates, by whether it gets the job done better than what people use today. That includes spreadsheets, WhatsApp groups and asking a colleague.",
+    origin: "Popularised by Clayton Christensen, working with Bob Moesta and others. Christensen's book “Competing Against Luck” (2016) tells the well-known milkshake study: morning commuters “hired” a milkshake to make a long, boring drive more bearable. Moesta's “forces of progress” describe what pushes and holds people back.",
+    steps: ["<b>Find the moment of struggle.</b> When does the person feel stuck? Get a real situation from research.", "<b>Write a job story:</b> “When [situation], I want to [motivation], so I can [outcome].”", "<b>List what they hire today</b>, including non-products: workarounds, spreadsheets, a friend, doing nothing.", "<b>Map the forces:</b> the push of the current situation, the pull of something new, anxiety about switching, and the habit of the present.", "<b>Judge solutions</b> by how much better they do the job than today's alternatives."],
+    example: "The expense-dashboard brief asks for “an AI assistant”. A job story from finance teams might be: “When month-end close is two days away, I want to know which receipts are still missing, so I can close the books without chasing 40 people.” That turns a vague AI chat box into a focused “missing receipts” assistant that sends reminders, which is easier to build, test and sell.",
+    traps: ["Writing jobs that are features in disguise (“I want to use filters”).", "Making jobs so abstract they can't guide design (“I want to feel in control”).", "Skipping the alternatives people use today, which are your real competition."],
+    pairs: ["first-principles", "five-whys", "audience"],
+    read: ["Clayton Christensen, Taddy Hall, Karen Dillon and David Duncan, “Competing Against Luck” (2016).", "Bob Moesta, “Demand-Side Sales 101” (2020)."] },
+  { id: "inversion", n: "Inversion", skill: "assumptions",
+    q: "What would make this fail for certain?",
+    what: "Work out what would guarantee failure, then avoid it.",
+    when: "Everyone is excited and nobody has named a risk.",
+    why: "It's hard to see risks in a plan you like. Flipping the question to “how would we guarantee failure?” makes people list risks freely, because it feels like a game rather than criticism. Each answer becomes a design requirement.",
+    origin: "The mathematician Carl Jacobi advised “invert, always invert” when stuck on hard problems. Investor Charlie Munger made it famous as a decision tool, joking that he wanted to know where he would die so he'd never go there.",
+    steps: ["<b>State the goal</b> clearly.", "<b>Flip it:</b> “What would guarantee the opposite?”", "<b>List 8 to 10 ways it fails.</b> Go past the obvious ones.", "<b>Pick the most likely or most damaging</b> few.", "<b>Turn each into a rule or check</b> the design must satisfy."],
+    example: "Goal: new users trust restaurants that have no ratings yet. Inverted: how do we make sure nobody orders from them? Hide them, show empty stars, show no photos, give no delivery estimate, and offer no help if the food is bad. Every item is a fix: a “new on the app” label instead of empty stars, kitchen photos, a delivery estimate, and a first-order guarantee.",
+    traps: ["Becoming the person who only says no. Turn every failure into a fix.", "Listing failures and then doing nothing with them.", "Stopping at the obvious risks everyone already knows."],
+    pairs: ["premortem", "second-order", "assumption-map"],
+    read: ["Shane Parrish and Rhiannon Beaubien, “The Great Mental Models, Volume 1” (2019), chapter on inversion.", "Peter Kaufman (ed.), “Poor Charlie's Almanack” (2005), Charlie Munger's speeches."] },
+  { id: "assumption-map", n: "Assumption map", skill: "assumptions",
+    q: "Which belief, if wrong, sinks the whole plan?",
+    what: "List assumptions, rank them by importance and evidence, and test the riskiest first.",
+    when: "You're about to commit weeks of build to an untested idea.",
+    why: "Every plan rests on beliefs nobody has checked. Mapping them shows which few could sink the project, so you can test those cheaply before investing. Hiring managers value this because it saves engineering time and money.",
+    origin: "Assumption mapping was popularised by David J. Bland, and described in “Testing Business Ideas” (2019), which he co-wrote with Alex Osterwalder. It builds on Lean Startup ideas from Eric Ries.",
+    steps: ["<b>List assumptions in three groups:</b> desirable (do people want it?), viable (does it make money?), feasible (can we build and run it?).", "<b>Plot them on a 2×2:</b> how important is it, and how much evidence do we have?", "<b>Focus on the top-right:</b> very important, little evidence.", "<b>Design the cheapest test</b> for each: five interviews, a fake-door button, a prototype, a data pull.", "<b>Set a pass or fail threshold before you run it</b>, so the result can actually change your mind."],
+    example: "A receipt-scanning feature assumes “users will photograph receipts at the moment of purchase.” It's critical and nobody has evidence. Test: add a camera button to the current app for two weeks and measure how many people tap it, plus five interviews about when people deal with receipts. Threshold agreed in advance: under 10% tapping means rethink the flow.",
+    traps: ["Listing facts instead of beliefs.", "Testing the easy assumptions because the important ones feel scary.", "Not setting a threshold, so every result counts as a pass."],
+    pairs: ["falsifiable", "premortem", "inversion"],
+    read: ["David J. Bland and Alex Osterwalder, “Testing Business Ideas” (2019).", "Eric Ries, “The Lean Startup” (2011)."] },
+  { id: "premortem", n: "Pre-mortem", skill: "assumptions",
+    q: "It's six months later and this flopped. What happened?",
+    what: "Imagine the project has already failed and explain why.",
+    when: "Before kickoff or a big approval.",
+    why: "Once a team commits, people stop raising doubts. A pre-mortem makes it safe and even expected to name risks. Research on “prospective hindsight” found that imagining an outcome has already happened helps people come up with more reasons for it.",
+    origin: "Developed by psychologist Gary Klein and described in his Harvard Business Review article “Performing a Project Premortem” (2007). Daniel Kahneman has praised it as one of the most useful debiasing techniques he knows.",
+    steps: ["<b>Brief the plan</b> to the group.", "<b>Set the scene:</b> “It's six months from now. This failed badly.”", "<b>Everyone writes reasons silently</b> for three minutes, so senior voices don't dominate.", "<b>Share one reason at a time</b>, going round the group.", "<b>Pick the top three</b> and give each a mitigation or an early warning sign to watch."],
+    example: "Before approving the 40 AI-generated insurance screens: “It failed because claimants got stuck at document upload, the legal copy was wrong, and engineers rebuilt components that didn't match our design system.” Fixes: test the upload step with five users this week, get legal to review copy, and audit components before build starts.",
+    traps: ["Running it as an open discussion where the loudest voice wins.", "Running it after the decision is locked, when nothing can change.", "Listing risks and never following up."],
+    pairs: ["inversion", "assumption-map", "doors"],
+    read: ["Gary Klein, “Performing a Project Premortem”, Harvard Business Review (September 2007).", "Daniel Kahneman, “Thinking, Fast and Slow” (2011)."] },
+  { id: "second-order", n: "Second-order effects", skill: "tradeoffs",
+    q: "And then what happens? Who reacts, and how?",
+    what: "Follow the consequence of the consequence.",
+    when: "A fix looks obviously good on the first metric.",
+    why: "Many design decisions look great on the first metric and hurt the business later: dark patterns, aggressive notifications, growth hacks. Thinking one step further is what separates designers who move a number from designers who build a durable product, and leaders notice the difference.",
+    origin: "Investor Howard Marks calls this “second-level thinking” in “The Most Important Thing” (2011). Ecologist Garrett Hardin put it as “we can never do merely one thing”: every action has side effects.",
+    steps: ["<b>Write the intended first effect.</b>", "<b>Ask “and then what?”</b> at least three times.", "<b>Go across people:</b> users, competitors, support, partners, regulators, your own team.", "<b>Go across time:</b> what happens in 10 days, 10 months, and later?", "<b>Look for effects that cancel out</b> or reverse the first one."],
+    example: "Hiding the cancel button: first effect, churn drops this month. Then people dispute charges with their bank, reviews say “trap”, support load rises, regulators notice, and customers who escape never come back. Net revenue retention can end up worse than before. Pause and skip options get the first benefit without the later damage.",
+    traps: ["Speculating forever. Two or three steps is usually enough.", "Only looking for negative effects. Good knock-on effects are a selling point.", "Ignoring time, which is where most second-order effects show up."],
+    pairs: ["inversion", "doors", "steelman"],
+    read: ["Howard Marks, “The Most Important Thing” (2011).", "Shane Parrish and Rhiannon Beaubien, “The Great Mental Models, Volume 1” (2019), chapter on second-order thinking."] },
+  { id: "doors", n: "One-way and two-way doors", skill: "tradeoffs",
+    q: "How expensive is it to undo this if we're wrong?",
+    what: "Reversible decisions need less proof than irreversible ones.",
+    when: "The team is stuck debating, or rushing something hard to undo.",
+    why: "Teams waste weeks debating choices that are cheap to reverse, then rush the ones that aren't. Sorting decisions by reversibility tells you how much evidence you need, so you move fast where it's safe and carefully where it counts.",
+    origin: "Jeff Bezos described Type 1 (one-way door) and Type 2 (two-way door) decisions in Amazon's 2015 letter to shareholders. In the 2016 letter he added that most decisions should be made with about 70% of the information you wish you had.",
+    steps: ["<b>Ask what undoing costs:</b> money, user trust, data, time, reputation.", "<b>Two-way door:</b> decide quickly, ship, measure, adjust.", "<b>One-way door:</b> slow down, gather evidence, involve more people.", "<b>Try to turn a one-way door into a two-way door</b> with feature flags, pilots, holdbacks or opt-ins."],
+    example: "Changing the button style on checkout is a two-way door: ship it behind a flag. Changing the price for existing customers, deleting old data, or removing a feature people rely on are one-way doors: they need research, a pilot group and a communication plan.",
+    traps: ["Treating every decision as one-way, which makes the team slow.", "Treating trust-damaging changes as easily reversible. Lost trust rarely comes back fully.", "Forgetting that some changes are reversible in code but not in users' minds."],
+    pairs: ["premortem", "falsifiable", "second-order"],
+    read: ["Jeff Bezos, Amazon letters to shareholders, 2015 and 2016 (published on aboutamazon.com)."] },
+  { id: "steelman", n: "Steelman", skill: "communication",
+    q: "What is the best case for the option I'm rejecting?",
+    what: "State the strongest version of the view you disagree with before answering it.",
+    when: "You're about to push back on a stakeholder.",
+    why: "Stakeholders listen to people who clearly understand them. Showing you understand their strongest argument lowers defensiveness and often reveals a goal you share. It also forces you to check whether you're actually right.",
+    origin: "“Steelmanning” is the opposite of a straw man argument. A closely related method is “Rapoport's rules” for criticism, named after game theorist Anatol Rapoport and popularised by philosopher Daniel Dennett in “Intuition Pumps and Other Tools for Thinking” (2013).",
+    steps: ["<b>Restate their position</b> so well that they'd say “I wish I'd put it that way.”", "<b>List what you agree with.</b>", "<b>Mention anything you learned</b> from their view.", "<b>Only then give your critique</b>, building on the shared ground."],
+    example: "The growth lead wants a harder cancel flow. Steelman: “Many cancellations are impulsive. A moment to pause or skip a week saves customers who'd later regret leaving, and our runway depends on churn.” Response: “I agree, so let's offer pause and skip clearly at the start, while keeping cancel easy to find. We keep the saves without the chargebacks and regulatory risk.”",
+    traps: ["A fake steelman that sets up an easy win. People notice.", "Agreeing so much you never make your point.", "Steelmanning a position nobody actually holds."],
+    pairs: ["audience", "second-order", "source-check"],
+    read: ["Daniel C. Dennett, “Intuition Pumps and Other Tools for Thinking” (2013), the section on Rapoport's rules."] },
+  { id: "falsifiable", n: "Falsifiable bet", skill: "evidence",
+    q: "What result would prove me wrong, and when would we see it?",
+    what: "Turn a belief into a prediction that could fail, with a date.",
+    when: "Success is described as “engagement” or “better experience”.",
+    why: "Vague goals can't fail, so they can't teach you anything. A clear, falsifiable prediction makes design work measurable, which lets you prove your impact in reviews, promotions and interviews. “My redesign raised day-7 retention by 3 points” is a career-making sentence.",
+    origin: "Philosopher Karl Popper argued in “The Logic of Scientific Discovery” (1934, English edition 1959) that a claim is scientific only if some observation could prove it false. Product teams use the same idea to write testable hypotheses.",
+    steps: ["<b>Write the belief</b> in plain words.", "<b>Make it a prediction:</b> “If we do X, metric Y will move from A to B by date D, for group G.”", "<b>Write the kill condition:</b> the result that makes you drop or change the idea.", "<b>Agree on it before you ship</b>, so nobody moves the goalposts afterwards."],
+    example: "Weak: “The new onboarding will improve engagement.” Falsifiable: “The new onboarding will raise day-7 retention for new paid-channel users from 22% to 26% within four weeks. If it's below 23%, we revert and study the drop-off step.”",
+    traps: ["Picking vanity metrics like page views.", "Moving the goalposts after seeing the result.", "No baseline, so there's nothing to compare against."],
+    pairs: ["assumption-map", "base-rates", "doors"],
+    read: ["Karl Popper, “The Logic of Scientific Discovery” (1959).", "Alistair Croll and Benjamin Yoskovitz, “Lean Analytics” (2013)."] },
+  { id: "base-rates", n: "Base rates", skill: "evidence",
+    q: "How often do efforts like this succeed elsewhere?",
+    what: "Start from how often this kind of thing usually works before judging this case.",
+    when: "A single story or demo is driving the decision.",
+    why: "People judge a plan by how convincing it feels, not by how often similar plans work. Starting from base rates protects you from exciting demos, single success stories and lucky test results. It's especially useful now that AI makes impressive-looking prototypes cheap.",
+    origin: "Psychologists Daniel Kahneman and Amos Tversky showed that people ignore base rates when given a vivid story. Kahneman calls the fix “taking the outside view”, and it underlies reference class forecasting, used by planning researcher Bent Flyvbjerg on large projects.",
+    steps: ["<b>Name the reference class:</b> “redesigns of a mature checkout flow” or “AI assistants in B2B tools”.", "<b>Find how often they succeed</b>, and by how much. Use internal history, published research or experienced colleagues.", "<b>Start your estimate there</b>, not from your plan's best case.", "<b>Adjust for what's truly different</b> about your case, and be honest about how much."],
+    example: "Ron Kohavi, who led experimentation at Microsoft, reports that only around a third of ideas tested there improved the metric they were meant to improve, and fewer than that at Bing. So when a checkout test shows a +4% win after five days of a festive sale, the base rate says to be suspicious and rerun it before rolling out.",
+    traps: ["Choosing a flattering reference class.", "Ignoring the base rate because “our case is different”.", "Refusing to adjust at all when you have real evidence."],
+    pairs: ["falsifiable", "source-check", "ai-audit"],
+    read: ["Daniel Kahneman, “Thinking, Fast and Slow” (2011), the chapters on the outside view.", "Ron Kohavi, Diane Tang and Ya Xu, “Trustworthy Online Controlled Experiments” (2020)."] },
+  { id: "ai-audit", n: "AI output audit", skill: "scrutiny",
+    q: "Is it specific, sourced, and falsifiable? Who or what is missing?",
+    what: "Test generated text or designs for specificity, sources, and confident errors.",
+    when: "Anyone shares AI-generated research, personas, copy, or screens.",
+    why: "AI produces fluent, confident output that can be generic, unsupported or wrong. As more teams rely on it, the designer who can quickly tell good output from plausible-looking filler becomes the quality bar for the team. This is one of the most valuable skills you can show in an interview today.",
+    origin: "This lens has no single inventor. It applies older habits from source criticism, research synthesis and design QA to AI-generated content. The tests below are a practical checklist you can run in a few minutes.",
+    steps: ["<b>Swap test:</b> replace the product or user name with another. If it still reads true, it's too generic to guide decisions.", "<b>Source test:</b> for each claim, ask what data it rests on. No source means it's a hypothesis, not a finding.", "<b>Contradiction test:</b> look for claims that pull against each other.", "<b>Missing-people test:</b> who isn't represented? Think about language, age, ability, income and edge cases.", "<b>Spot check:</b> verify two or three specific claims against primary data, such as transcripts, analytics or policy documents.", "<b>For screens, check the states:</b> error, empty, loading, permissions, and long or unusual content."],
+    example: "The AI persona “Priya, 28, busy professional who values convenience” fails the swap test (it fits any app), has no sources, contradicts itself (“too many choices” and “loves discovering new brands”), and misses things that really drive grocery behaviour in Indian cities, like household size, cash on delivery and gated-society access. Fix: five quick interviews and an order-data segment, then a rewritten persona.",
+    traps: ["Throwing AI output away entirely. It's a useful first draft once checked.", "Checking style and tone instead of substance.", "Trusting precise-looking numbers without a source."],
+    pairs: ["source-check", "base-rates", "five-whys"],
+    read: ["Mike Caulfield and Sam Wineburg, “Verified: How to Think Straight, Get Duped Less, and Make Better Decisions about What to Believe Online” (2023)."] },
+  { id: "source-check", n: "Source check", skill: "scrutiny",
+    q: "Who said this, based on what, and what do they gain?",
+    what: "Ask where a claim came from, how it was produced, and who benefits from it.",
+    when: "A number or claim arrives secondhand (“Sales says…”).",
+    why: "Many product decisions rest on claims passed along by someone else: “customers are asking for X”, “competitors all have Y”. Tracing a claim back to its source often changes the problem completely, and doing it politely builds a reputation for rigour.",
+    origin: "Based on the SIFT method created by digital literacy researcher Mike Caulfield: Stop, Investigate the source, Find better coverage, Trace claims to their original context. The question “who benefits?” (cui bono) is a much older habit of reasoning.",
+    steps: ["<b>Stop.</b> Notice you're about to act on a secondhand claim.", "<b>Investigate the source.</b> Who said it, and how would they know?", "<b>Find better coverage.</b> Is there data, research or another team's view that confirms or contradicts it?", "<b>Trace it to the original.</b> Find the actual deal notes, ticket, quote or chart.", "<b>Ask who benefits</b> if everyone believes it, without assuming bad intent."],
+    example: "“Sales says we're losing deals without AI.” Ask for the notes from five lost deals. Often the real reasons are pricing, a missing integration or slow onboarding, and “AI” was mentioned once. Now the design problem is different, and you've saved a quarter of work on the wrong thing.",
+    traps: ["Treating seniority or confidence as evidence.", "Becoming cynical about everyone. Most claims are made in good faith, just with partial information.", "Asking in a way that sounds like an accusation. Frame it as wanting to design the right thing."],
+    pairs: ["ai-audit", "five-whys", "steelman"],
+    read: ["Mike Caulfield and Sam Wineburg, “Verified” (2023), which explains the SIFT method in full."] },
+  { id: "audience", n: "Audience translation", skill: "communication",
+    q: "What does this person care about, and what do I need them to decide?",
+    what: "Restate your point in the decision-maker's goals and vocabulary.",
+    when: "You're right but nobody is listening.",
+    why: "Good thinking only creates value when someone acts on it. Designers who translate their reasoning into revenue, risk, cost and time get their ideas funded, and that's a big part of why some designers are paid much more than others.",
+    origin: "Closely tied to the Pyramid Principle by Barbara Minto, developed at McKinsey and published in 1987: lead with the answer, then group the supporting reasons beneath it.",
+    steps: ["<b>Name the decision</b> you need and who makes it.", "<b>Lead with your answer</b>, then two or three reasons, then the evidence.", "<b>Translate design terms</b> into their goals: revenue, risk, cost, time, customers.", "<b>Address their likely objection</b> before they raise it.", "<b>End with a clear ask</b>: what you need, from whom, by when."],
+    example: "Instead of telling a CFO “users are confused by the information architecture”, say: “I recommend three weeks to fix navigation. ‘Where is my invoice?’ is our second-biggest ticket type, and this targets it directly. We'll know within a month by tracking those tickets. I need one engineer from the billing team.”",
+    traps: ["Burying the answer at the end of a long story.", "Using design jargon with non-designers.", "Giving too many reasons. Two or three strong ones beat seven weak ones."],
+    pairs: ["steelman", "jtbd", "falsifiable"],
+    read: ["Barbara Minto, “The Pyramid Principle: Logic in Writing and Thinking” (1987, later editions)."] }
+];
+const LENS = Object.fromEntries(LENSES.map(l => [l.id, l]));
+const TYPES = ["All", ...Array.from(new Set(CASES.map(c => c.type)))];
+
+/* ---------- utilities ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const today = () => ymd(new Date());
+const words = s => (String(s || "").trim().match(/\S+/g) || []).length;
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem("djg." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("djg." + k, JSON.stringify(v)); } catch {} }
+};
+const fmtDate = iso => { const [y, m, d] = iso.split("-"); return new Date(+y, +m - 1, +d).toLocaleDateString(undefined, { day: "numeric", month: "short" }); };
+const sortHist = a => a.sort((x, y) => ((x.ts || 0) - (y.ts || 0)) || (x.date + x.id).localeCompare(y.date + y.id));
+
+/* ---------- state ---------- */
+const S = {
+  history: sortHist(ls.get("history", [])).slice(-HISTORY_CAP),
+  drafts: ls.get("drafts", {}),
+  lenses: ls.get("lenses", {}),
+  custom: ls.get("custom", null),
+  currentId: ls.get("current", null),
+  profileT: ls.get("profileT", 0),
+  filter: "All",
+  lensFilter: "all",
+  showNotice: false,
+  showByo: false,
+  clearArmed: false
+};
+let sample = null, sampleChecked = false;
+
+function allCases() { return S.custom ? [S.custom, ...CASES] : CASES; }
+function caseById(id) { return allCases().find(c => c.id === id); }
+function pickToday() {
+  const done = new Set(S.history.map(h => h.caseId));
+  const pool = CASES.filter(c => !done.has(c.id));
+  const list = pool.length ? pool : CASES;
+  const n = today().split("-").reduce((a, b) => a + +b, 0);
+  return list[n % list.length];
+}
+function current() { return caseById(S.currentId) || pickToday(); }
+function latestFor(caseId) { for (let i = S.history.length - 1; i >= 0; i--) if (S.history[i].caseId === caseId) return S.history[i]; return null; }
+
+/* ---------- saving: this browser always, your account when available ---------- */
+let cloud = false, pendingWrites = 0, saveErr = false;
+function renderSave() {
+  const el = $("#save");
+  let t;
+  if (!cloud) t = "Saved in this browser";
+  else if (pendingWrites > 0) t = "Saving…";
+  else if (saveErr) t = "Couldn't reach your account. Saved in this browser";
+  else t = "Saved to your account";
+  el.textContent = t;
+  el.classList.toggle("busy", cloud && pendingWrites > 0);
+}
+function makeWriter(body) {
+  let ref = null, timer = null, queued = false, chain = Promise.resolve();
+  return {
+    attach(r) { ref = r; },
+    schedule(delay = 800) {
+      if (!ref) { renderSave(); return; }
+      clearTimeout(timer);
+      if (!queued) { queued = true; pendingWrites++; }
+      renderSave();
+      timer = setTimeout(() => {
+        queued = false;
+        const b = body();
+        chain = chain.then(() => ref.set(b)).then(() => { saveErr = false; }, () => { saveErr = true; }).finally(() => { pendingWrites--; renderSave(); });
+      }, delay);
+    }
+  };
+}
+const profileW = makeWriter(() => ({ history: S.history, lenses: S.lenses, custom: S.custom, current: S.currentId, t: S.profileT }));
+const draftsW = makeWriter(() => ({ drafts: S.drafts, t: Date.now() }));
+
+function saveProfile(delay = 600) {
+  S.history = S.history.slice(-HISTORY_CAP);
+  S.profileT = Date.now();
+  ls.set("history", S.history); ls.set("lenses", S.lenses); ls.set("custom", S.custom); ls.set("current", S.currentId); ls.set("profileT", S.profileT);
+  profileW.schedule(delay);
+}
+function saveDrafts(delay = 1200) { ls.set("drafts", S.drafts); draftsW.schedule(delay); }
+
+/* ---------- routing ---------- */
+const VIEWS = ["train", "cases", "lenses", "progress"];
+function parseHash() {
+  const h = location.hash.slice(1);
+  if (h.startsWith("lens-") && LENS[h.slice(5)]) return { v: "lenses", lens: h.slice(5) };
+  return { v: VIEWS.includes(h) ? h : "train" };
+}
+function route() {
+  const r = parseHash();
+  VIEWS.forEach(x => { $("#v-" + x).hidden = x !== r.v; });
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.v === r.v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (r.v === "lenses") r.lens ? renderLensDetail(r.lens) : renderLenses();
+  else ({ train: renderTrain, cases: renderCases, progress: renderProgress })[r.v]();
+}
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+function refreshQuiet() {
+  renderStreak();
+  const a = document.activeElement;
+  if (a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && $("main").contains(a)) return;
+  route();
+}
+
+/* ---------- streak ---------- */
+function streak() {
+  const days = new Set(S.history.map(h => h.date));
+  let n = 0; const d = new Date();
+  if (!days.has(today())) d.setDate(d.getDate() - 1);
+  while (days.has(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function renderStreak() { $("#streak").innerHTML = `<strong>${streak()}</strong> day streak · <strong>${S.history.length}</strong> reps`; }
+
+/* ---------- TRAIN ---------- */
+let timer = null, timeLeft = 0;
+function renderTrain() {
+  const c = current();
+  const d = S.drafts[c.id] || {};
+  const lensIds = (S.lenses[c.id] || []).filter(id => LENS[id]);
+  const isToday = !S.currentId || S.currentId === pickToday().id;
+  const last = latestFor(c.id);
+  $("#v-train").innerHTML = `
+  <div class="view-head">
+    <div>
+      <div class="eyebrow">${isToday ? "Today's rep" : "Current rep"} · ${new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</div>
+      <h1>AI can make the screens. <span class="mk">Train the part that decides which ones are worth making.</span></h1>
+    </div>
+  </div>
+  <div class="desk">
+    <div class="brief">
+      <article class="brief-card">
+        <div class="brief-meta"><span class="chip on">${esc(c.type)}</span>${c.diff ? `<span class="diff">Difficulty ${"●".repeat(c.diff)}${"○".repeat(3 - c.diff)}</span>` : ""}</div>
+        <h2>${esc(c.title)}</h2>
+        <p class="read">${esc(c.context)}</p>
+        ${c.artifact ? `<div class="artifact"><span class="eyebrow">AI-generated, as shared</span><p>${esc(c.artifact)}</p></div>` : ""}
+        <p class="ask">${esc(c.brief)}</p>
+        <div class="chips">${(c.skills || []).map(s => `<span class="chip">${esc(SKILL_NAME[s])}</span>`).join("")}</div>
+        <div class="brief-actions">
+          <a class="btn" href="#cases">Pick another case</a>
+          <button class="btn" id="byo-toggle" type="button">${S.showByo ? "Close" : "Use my own problem"}</button>
+        </div>
+      </article>
+      ${S.showByo ? `<div class="byo">
+        <label class="eyebrow" for="byo-text">Bring a real problem from your work</label>
+        <p class="note" style="margin:0">Describe the situation, who asked for what, and any numbers you have. Practising on your own problems is how the habit carries over to interviews and the job.</p>
+        <input id="byo-title" placeholder="Short title, e.g. Checkout redesign request" aria-label="Problem title">
+        <textarea id="byo-text" placeholder="Our PM wants to… The data shows… The deadline is…"></textarea>
+        <div><button class="btn primary" id="byo-go" type="button">Train on this</button></div>
+      </div>` : ""}
+    </div>
+
+    <div class="work">
+      <div class="work-bar">
+        <div class="lens-row">
+          <span class="eyebrow">Lenses</span>
+          ${lensIds.length ? lensIds.map(id => `<span class="chip on">${esc(LENS[id].n)}<button type="button" data-unlens="${id}" aria-label="Remove ${esc(LENS[id].n)}">×</button></span>`).join("") : `<span class="note">none yet</span>`}
+          <a class="btn ghost" href="#lenses">+ Add a lens</a>
+        </div>
+        <div class="timer" id="timer"><span class="t" id="t">15:00</span><button class="btn" id="t-btn" type="button">${timer ? "Stop" : "Start timebox"}</button></div>
+      </div>
+      ${lensIds.length ? `<div class="lens-notes">${lensIds.map(id => `<span><a href="#lens-${id}">${esc(LENS[id].n)}:</a> ${esc(LENS[id].q)}</span>`).join("")}</div>` : ""}
+      ${STEPS.map((s, i) => `
+      <div class="step">
+        <div class="step-head"><span class="step-num">${String(i + 1).padStart(2, "0")}</span><h3>${s.t}</h3></div>
+        <p class="q">${s.q}</p>
+        <textarea id="a-${s.k}" data-step="${s.k}" placeholder="${esc(s.ph)}" aria-label="${esc(s.t)}">${esc(d[s.k] || "")}</textarea>
+        <div class="wc" id="wc-${s.k}">${words(d[s.k])} words</div>
+      </div>`).join("")}
+      <div class="submit-row">
+        <button class="btn primary" id="critique" type="button">Get my critique</button>
+        ${c.notice && c.notice.length ? `<button class="btn" id="notice-btn" type="button">${S.showNotice ? "Hide" : "Show"} what strong answers notice</button>` : ""}
+        <button class="btn ghost" id="clear-btn" type="button">${S.clearArmed ? "Tap again to clear your answers" : "Start a new attempt"}</button>
+        <span class="status" id="status"></span>
+      </div>
+      ${S.showNotice && c.notice ? `<div class="notice"><span class="eyebrow">What strong answers notice</span><ol>${c.notice.map(n => `<li>${esc(n)}</li>`).join("")}</ol><span class="note">Compare honestly. Each one you missed is a thinking habit to build, not a fact to memorise.</span></div>` : ""}
+      <div id="result">${last ? resultHTML(last, true) : ""}</div>
+    </div>
+  </div>`;
+  bindTrain(c);
+  updateTimer();
+}
+
+function bindTrain(c) {
+  document.querySelectorAll("#v-train textarea[data-step]").forEach(t => t.addEventListener("input", () => {
+    $("#wc-" + t.dataset.step).textContent = words(t.value) + " words";
+    S.drafts[c.id] = Object.assign({}, S.drafts[c.id], { [t.dataset.step]: t.value, _t: Date.now() });
+    saveDrafts();
+  }));
+  document.querySelectorAll("[data-unlens]").forEach(b => b.addEventListener("click", () => {
+    S.lenses[c.id] = (S.lenses[c.id] || []).filter(x => x !== b.dataset.unlens); saveProfile(); renderTrain();
+  }));
+  $("#byo-toggle").addEventListener("click", () => { S.showByo = !S.showByo; renderTrain(); if (S.showByo) $("#byo-text").focus(); });
+  const go = $("#byo-go");
+  if (go) go.addEventListener("click", () => {
+    const text = $("#byo-text").value.trim();
+    if (words(text) < 12) { $("#byo-text").focus(); $("#byo-text").placeholder = "Add a little more detail (at least a couple of sentences)."; return; }
+    const title = $("#byo-title").value.trim() || "My problem";
+    S.custom = { id: "custom-" + Date.now(), type: "Your problem", diff: 0, skills: SKILLS.map(s => s.k), title, context: text, brief: "Work through this as if you had to present your thinking to your manager tomorrow.", notice: [] };
+    S.currentId = S.custom.id; S.showByo = false; S.showNotice = false;
+    saveProfile(0); renderTrain();
+  });
+  const nb = $("#notice-btn");
+  if (nb) nb.addEventListener("click", () => { S.showNotice = !S.showNotice; renderTrain(); });
+  $("#clear-btn").addEventListener("click", () => {
+    if (!S.clearArmed) { S.clearArmed = true; renderTrain(); setTimeout(() => { if (S.clearArmed) { S.clearArmed = false; if (!$("#v-train").hidden) { const b = $("#clear-btn"); if (b) b.textContent = "Start a new attempt"; } } }, 4000); return; }
+    S.clearArmed = false; S.drafts[c.id] = { _t: Date.now() }; saveDrafts(0); renderTrain();
+    $("#status").textContent = "Answers cleared. Your past critiques stay in Progress.";
+  });
+  $("#t-btn").addEventListener("click", toggleTimer);
+  $("#critique").addEventListener("click", () => critique(c));
+  bindResult(c);
+}
+
+function toggleTimer() {
+  if (timer) { clearInterval(timer); timer = null; timeLeft = 0; updateTimer(); $("#t-btn").textContent = "Start timebox"; return; }
+  timeLeft = 15 * 60;
+  timer = setInterval(() => { timeLeft--; updateTimer(); if (timeLeft <= -3600) toggleTimer(); }, 1000);
+  $("#t-btn").textContent = "Stop"; updateTimer();
+}
+function updateTimer() {
+  const t = $("#t"); if (!t) return;
+  const v = timer ? timeLeft : 15 * 60, a = Math.abs(v);
+  t.textContent = (v < 0 ? "+" : "") + Math.floor(a / 60) + ":" + String(a % 60).padStart(2, "0");
+  $("#timer").classList.toggle("late", !!timer && v <= 0);
+  if (timer && v === 0) { const s = $("#status"); if (s) s.textContent = "Time. Finish your recommendation in one or two lines and submit."; }
+}
+
+/* ---------- critique ---------- */
+async function critique(c) {
+  const d = S.drafts[c.id] || {};
+  const status = $("#status");
+  const filled = STEPS.filter(s => words(d[s.k]) >= 5).length;
+  if (filled < 3) { status.className = "status err"; status.textContent = "Write something real in at least three steps first. A thin answer gets a thin critique."; return; }
+  if (!sampleChecked) { status.className = "status"; status.textContent = "Connecting…"; await samplePromise; }
+  if (!sample) { showSelfScore(c, "AI critique isn't available in this view, so score yourself against the rubric, then compare with what strong answers notice."); return; }
+  const btn = $("#critique"); btn.disabled = true;
+  status.className = "status"; status.textContent = "Reading your thinking. A careful critique takes 20 to 60 seconds.";
+  const lensNames = (S.lenses[c.id] || []).map(id => (LENS[id] || {}).n).filter(Boolean);
+  const prompt = `You are a principal product designer and hiring manager running a critical-thinking drill for a designer who wants to stand out in a job market where AI tools can generate designs quickly. What sets people apart now is judgment: framing the right problem, questioning inputs (including AI output), weighing trade-offs, using evidence, and persuading decision-makers.
+
+Be rigorous, direct and specific. Do not flatter. Refer to their actual words. Empty, vague or generic sections score low. Most first attempts land at 2 or 3.
+
+Scale for each skill (integers 1-5):
+1 Junior: restates the brief, jumps to a solution, generic.
+2 Mid: some structure, but assumptions unexamined and trade-offs generic.
+3 Senior: reframes around a user and business outcome, names the riskiest assumption, real trade-offs, measurable signals.
+4 Staff: spots second-order effects and hidden constraints, proposes cheap tests to de-risk, frames the decision for leadership.
+5 Principal: changes the question in a way that unlocks a clearly better decision. Rare.
+
+Skills: framing, assumptions, tradeoffs, evidence, scrutiny (questioning the data, claims and AI output they were handed instead of accepting it), communication (clarity and persuasiveness of the recommendation).
+
+CASE: ${c.title}
+Context: ${c.context}
+${c.artifact ? "AI-generated material in the case: " + c.artifact + "\n" : ""}Ask: ${c.brief}
+
+THEIR ANSWER
+1. Reframe: ${d.reframe || "(blank)"}
+2. Assumptions: ${d.assumptions || "(blank)"}
+3. Options and trade-offs: ${d.options || "(blank)"}
+4. Evidence and signals: ${d.evidence || "(blank)"}
+5. Recommendation: ${d.recommendation || "(blank)"}
+Thinking lenses they chose to apply: ${lensNames.join(", ") || "none"}
+
+Reply with only a JSON object in this shape:
+{"scores":{"framing":3,"assumptions":2,"tradeoffs":3,"evidence":2,"scrutiny":2,"communication":3},"level":"Mid","headline":"One-sentence verdict on their thinking.","strengths":["specific strength","specific strength"],"gaps":[{"gap":"what was weak, citing their words","fix":"the concrete thinking move to make next time"}],"senior_reframe":"How a staff-level designer would frame this problem, in one or two sentences.","missed":["important consideration they did not raise"],"pushback":"One hard, specific question a skeptical VP would ask about their recommendation."}
+Give 2 strengths, 2-3 gaps, up to 4 missed items. "level" is the overall level name from the scale.`;
+  try {
+    const r = await sample.json(prompt, { modelTier: "default" });
+    const scores = {};
+    SKILLS.forEach(s => { scores[s.k] = Math.max(1, Math.min(5, Math.round(Number(r?.scores?.[s.k]) || 1))); });
+    const avg = avgScores(scores);
+    const entry = {
+      id: Date.now().toString(36), ts: Date.now(), caseId: c.id, title: c.title, date: today(), source: "ai",
+      scores, level: LEVELS.includes(r?.level) && r.level ? r.level : LEVELS[Math.round(avg)],
+      headline: String(r?.headline || "").slice(0, 400),
+      strengths: (Array.isArray(r?.strengths) ? r.strengths : []).map(x => String(x).slice(0, 400)).slice(0, 3),
+      gaps: (Array.isArray(r?.gaps) ? r.gaps : []).slice(0, 3).map(g => ({ gap: String(g?.gap || g || "").slice(0, 400), fix: String(g?.fix || "").slice(0, 400) })),
+      reframe: String(r?.senior_reframe || "").slice(0, 600),
+      missed: (Array.isArray(r?.missed) ? r.missed : []).map(x => String(x).slice(0, 300)).slice(0, 4),
+      pushback: String(r?.pushback || "").slice(0, 400), reply: "", replyOut: ""
+    };
+    S.history.push(entry); saveProfile(0); renderStreak();
+    status.textContent = "Critique saved to your progress.";
+    $("#result").innerHTML = resultHTML(entry, true); bindResult(c);
+    $("#result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  } catch (e) {
+    const code = e && e.code;
+    if (["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"].includes(code)) { sample = null; showSelfScore(c, "AI critique was not allowed for this page, so score yourself against the rubric below."); }
+    else if (code === "cancelled") status.textContent = "";
+    else { status.className = "status err"; status.textContent = code === "rate_limited" ? "You've hit a usage limit for now. Try again in a little while." : code === "invalid_json" ? "The critique came back garbled. Try again." : "The critique didn't come through. Try again."; }
+  } finally { btn.disabled = false; }
+}
+
+function showSelfScore(c, msg) {
+  const status = $("#status"); status.className = "status"; status.textContent = msg;
+  $("#result").innerHTML = `<div class="result"><div class="r-sec"><h4>Score yourself honestly</h4><p class="note" style="margin:0">1 Junior: restates the brief · 3 Senior: names the riskiest assumption and real trade-offs · 5 Principal: changes the question itself.</p></div>
+  <div class="self">${SKILLS.map(s => `<label for="ss-${s.k}"><span>${s.n}</span><input type="range" id="ss-${s.k}" min="1" max="5" value="2"><span class="lv" id="ssv-${s.k}">Mid</span></label>`).join("")}</div>
+  <div><button class="btn primary" id="ss-save" type="button">Save self-score</button></div></div>
+  ${c.notice && c.notice.length ? `<div class="notice" style="margin-top:18px"><span class="eyebrow">What strong answers notice</span><ol>${c.notice.map(n => `<li>${esc(n)}</li>`).join("")}</ol></div>` : ""}`;
+  SKILLS.forEach(s => { const r = $("#ss-" + s.k); r.addEventListener("input", () => { $("#ssv-" + s.k).textContent = LEVELS[r.value]; }); });
+  $("#ss-save").addEventListener("click", () => {
+    const scores = {}; SKILLS.forEach(s => scores[s.k] = +$("#ss-" + s.k).value);
+    S.history.push({ id: Date.now().toString(36), ts: Date.now(), caseId: c.id, title: c.title, date: today(), scores, level: LEVELS[Math.round(avgScores(scores))], headline: "Self-scored", source: "self" });
+    saveProfile(0); renderStreak(); status.textContent = "Self-score saved to your progress.";
+  });
+}
+
+function resultHTML(r, interactive) {
+  const sc = r.scores || {};
+  return `<div class="result">
+    <div class="verdict"><div class="level-badge"><small>${r.source === "self" ? "Self-scored" : "Critique"} · ${fmtDate(r.date)}</small>${esc(r.level)}</div><p>${esc(r.headline === "Self-scored" ? "" : r.headline)}</p></div>
+    <div class="bars">${SKILLS.map(s => `<div class="bar"><span>${s.n}</span><div class="track" role="img" aria-label="${s.n} ${sc[s.k] || 0} of 5">${[1,2,3,4,5].map(i => `<i class="${i <= (sc[s.k] || 0) ? "f" : ""}"></i>`).join("")}</div><span class="lv">${LEVELS[sc[s.k]] || ""}</span></div>`).join("")}</div>
+    ${(r.strengths || []).length ? `<div class="r-sec"><h4>What worked</h4><ul>${r.strengths.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${(r.gaps || []).length ? `<div class="r-sec"><h4>Where the thinking was thin</h4><ul>${r.gaps.map(g => `<li>${esc(g.gap)}${g.fix ? ` <span>Next time: ${esc(g.fix)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
+    ${r.reframe ? `<div class="r-sec"><h4>How a staff designer might frame it</h4><p class="reframe"><span class="mk">${esc(r.reframe)}</span></p></div>` : ""}
+    ${(r.missed || []).length ? `<div class="r-sec"><h4>Considerations you didn't raise</h4><ul>${r.missed.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${r.pushback ? `<div class="pushback">
+      <span class="who">Pushback round · a skeptical VP asks</span>
+      <p class="pq">${esc(r.pushback)}</p>
+      ${interactive ? `<textarea id="pb-text" placeholder="Defend or adjust your recommendation in a few sentences." aria-label="Your reply to the VP">${esc(r.reply)}</textarea>
+      <div class="submit-row"><button class="btn primary" id="pb-go" type="button">Answer the VP</button><button class="btn" id="pb-stop" type="button" hidden>Stop</button></div>
+      <p class="reply-out" id="pb-out">${esc(r.replyOut)}</p>` : `${r.reply ? `<p class="reply-out"><b>You:</b> ${esc(r.reply)}</p>` : ""}${r.replyOut ? `<p class="reply-out"><b>VP:</b> ${esc(r.replyOut)}</p>` : ""}`}
+    </div>` : ""}
+  </div>`;
+}
+
+function bindResult(c) {
+  const go = $("#pb-go"); if (!go) return;
+  const entry = latestFor(c.id); if (!entry) return;
+  const ta = $("#pb-text");
+  ta.addEventListener("input", () => { entry.reply = ta.value.slice(0, 2000); saveProfile(2000); });
+  let pctl = null;
+  $("#pb-stop").addEventListener("click", () => pctl && pctl.abort());
+  go.addEventListener("click", async () => {
+    const reply = ta.value.trim(); const out = $("#pb-out");
+    if (words(reply) < 6) { ta.focus(); return; }
+    if (!sampleChecked) await samplePromise;
+    if (!sample) { out.textContent = "AI replies aren't available in this view. Read your answer aloud: would it change a skeptic's mind?"; return; }
+    const d = S.drafts[c.id] || {};
+    go.disabled = true; $("#pb-stop").hidden = false; out.textContent = "Thinking…";
+    pctl = new AbortController();
+    try {
+      const { text } = await sample(`You are a skeptical but fair VP of Product. Case: ${c.title}. ${c.brief}
+The designer recommended: ${d.recommendation || "(none)"}
+You asked: ${entry.pushback}
+Their reply: ${reply}
+
+In under 120 words: say plainly whether the reply holds up, what still worries you, and what one extra piece of evidence would convince you. Plain text, no headings. End with a final line in exactly this form: Defense: n/5`, { signal: pctl.signal, cache: false, onText: ({ text }) => { out.textContent = text; } });
+      entry.reply = reply.slice(0, 2000); entry.replyOut = text.slice(0, 1500); saveProfile(0);
+    } catch (e) {
+      out.textContent = (e && e.text) || (e && e.code === "cancelled" ? "" : "The reply didn't come through. Try again.");
+    } finally { go.disabled = false; $("#pb-stop").hidden = true; }
+  });
+}
+
+/* ---------- CASES ---------- */
+function bestLevel(id) {
+  const hs = S.history.filter(h => h.caseId === id);
+  if (!hs.length) return null;
+  return hs.reduce((b, h) => { const a = avgScores(h.scores); return a > b.a ? { a, l: h.level } : b; }, { a: 0, l: "" }).l;
+}
+function renderCases() {
+  const list = allCases().filter(c => S.filter === "All" || c.type === S.filter);
+  $("#v-cases").innerHTML = `
+    <div class="view-head"><div><div class="eyebrow">${CASES.length} cases</div><h1>Case library</h1><p class="lede">Each case is the kind of moment interviewers and hiring managers probe: an ambiguous ask, a suspicious number, AI output that looks finished. Pick the type you avoid most.</p></div></div>
+    <div class="filters" role="group" aria-label="Filter by type">${TYPES.map(t => `<button type="button" class="chip ${S.filter === t ? "on" : ""}" data-f="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <div class="grid">${list.map(c => { const b = bestLevel(c.id); return `
+      <button class="card" type="button" data-case="${esc(c.id)}">
+        <div class="row"><span class="chip">${esc(c.type)}</span>${c.diff ? `<span class="diff">${"●".repeat(c.diff)}${"○".repeat(3 - c.diff)}</span>` : ""}</div>
+        <h3>${esc(c.title)}</h3>
+        <p>${esc(c.brief)}</p>
+        <div class="row"><span class="note">${(c.skills || []).slice(0, 3).map(s => SKILL_NAME[s]).join(" · ")}</span>${b ? `<span class="done">Best: ${esc(b)}</span>` : ""}</div>
+      </button>`; }).join("")}</div>`;
+  document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => { S.filter = b.dataset.f; renderCases(); }));
+  document.querySelectorAll("[data-case]").forEach(b => b.addEventListener("click", () => openCase(b.dataset.case)));
+}
+function openCase(id) {
+  S.currentId = id; S.showNotice = false; S.showByo = false; S.clearArmed = false;
+  saveProfile();
+  location.hash = "train";
+}
+function toggleLens(lensId) {
+  const c = current();
+  const set = new Set(S.lenses[c.id] || []);
+  set.has(lensId) ? set.delete(lensId) : set.add(lensId);
+  S.lenses[c.id] = [...set]; saveProfile();
+}
+
+/* ---------- LENSES ---------- */
+function renderLenses() {
+  const c = current();
+  const on = new Set(S.lenses[c.id] || []);
+  const list = LENSES.filter(l => S.lensFilter === "all" || l.skill === S.lensFilter);
+  $("#v-lenses").innerHTML = `
+    <div class="view-head"><div><div class="eyebrow">${LENSES.length} lenses</div><h1>Thinking lenses</h1><p class="lede">A lens is a question you ask on purpose. Each one has a full guide: where it comes from, how to use it step by step, a worked design example, the common traps, and what to read next.</p></div></div>
+    <div class="why">
+      <div class="why-main">
+        <h2>Why lenses matter now</h2>
+        <p>AI tools answer whatever question they're given, fast. That makes the question the valuable part. A lens is a reliable way to ask a better question than the brief did.</p>
+        <p>When interviewers probe your process, they're checking whether you have repeatable ways of thinking, not just good instincts. Being able to say “I ran a pre-mortem and found…” or “the swap test showed this persona was generic” is concrete proof of judgment.</p>
+      </div>
+      <div class="why-side">
+        <h3>How to practise with them</h3>
+        <ol>
+          <li>Read one guide a day. Each takes about five minutes.</li>
+          <li>Add one or two lenses to your current rep and use them on purpose. The critique checks whether you did.</li>
+          <li>Use the same lens at work that week, then name it out loud in a meeting or interview.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter by skill">
+      <button type="button" class="chip ${S.lensFilter === "all" ? "on" : ""}" data-lf="all">All skills</button>
+      ${SKILLS.map(s => `<button type="button" class="chip ${S.lensFilter === s.k ? "on" : ""}" data-lf="${s.k}">${s.n}</button>`).join("")}
+    </div>
+    <div class="grid">${list.map(l => `
+      <div class="card">
+        <div class="row"><h3>${esc(l.n)}</h3><span class="chip">${esc(SKILL_NAME[l.skill])}</span></div>
+        <p class="lens-q"><span class="mk">${esc(l.q)}</span></p>
+        <div class="lens-meta"><span><b>What it is:</b> ${esc(l.what)}</span><span><b>Reach for it when:</b> ${esc(l.when)}</span></div>
+        <div class="card-actions"><a class="btn primary" href="#lens-${l.id}">Read the guide</a><button class="btn" type="button" data-lens="${l.id}">${on.has(l.id) ? "Remove from rep" : "Use in current rep"}</button></div>
+      </div>`).join("")}</div>
+    <h2 class="sec-title">If you notice this, reach for that</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>When you notice…</th><th>Reach for</th><th>The question it asks</th></tr></thead>
+      <tbody>${LENSES.map(l => `<tr><td>${esc(l.when)}</td><td><a href="#lens-${l.id}">${esc(l.n)}</a></td><td>${esc(l.q)}</td></tr>`).join("")}</tbody>
+    </table></div>`;
+  document.querySelectorAll("[data-lf]").forEach(b => b.addEventListener("click", () => { S.lensFilter = b.dataset.lf; renderLenses(); }));
+  document.querySelectorAll("[data-lens]").forEach(b => b.addEventListener("click", () => { toggleLens(b.dataset.lens); renderLenses(); }));
+}
+
+function renderLensDetail(id) {
+  const l = LENS[id], i = LENSES.indexOf(l);
+  const prev = LENSES[i - 1], next = LENSES[i + 1];
+  const c = current();
+  const on = (S.lenses[c.id] || []).includes(id);
+  const practice = CASES.filter(x => x.skills.includes(l.skill)).slice(0, 3);
+  $("#v-lenses").innerHTML = `
+    <a class="back" href="#lenses">← All lenses</a>
+    <div class="lens-hero">
+      <div class="eyebrow">${esc(SKILL_NAME[l.skill])} · Lens ${i + 1} of ${LENSES.length}</div>
+      <h1>${esc(l.n)}</h1>
+      <p class="big-q"><span class="mk">${esc(l.q)}</span></p>
+      <p class="lede">${esc(l.what)} Reach for it when: ${esc(l.when.charAt(0).toLowerCase() + l.when.slice(1))}</p>
+    </div>
+    <div class="lens-body">
+      <div class="lens-main">
+        <section><h2>Why it matters</h2><p>${esc(l.why)}</p></section>
+        <section><h2>Where it comes from</h2><p>${esc(l.origin)}</p></section>
+        <section><h2>How to use it</h2><ol class="steps-ol">${l.steps.map(s => `<li><span>${s}</span></li>`).join("")}</ol></section>
+        <section><h2>In design work</h2><div class="example"><span class="lbl">Worked example</span><p>${esc(l.example)}</p></div></section>
+        <section><h2>Common traps</h2><ul class="traps">${l.traps.map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>
+      </div>
+      <aside class="lens-aside">
+        <div class="aside-box">
+          <h3>Try it now</h3>
+          <p>Current rep: <b>${esc(c.title)}</b></p>
+          <div class="card-actions"><button class="btn ${on ? "" : "primary"}" type="button" id="lens-use">${on ? "Remove from rep" : "Use in current rep"}</button><a class="btn" href="#train">Go to rep</a></div>
+        </div>
+        <div class="aside-box">
+          <h3>Practise it on</h3>
+          <ul>${practice.map(p => `<li><a href="#train" data-pc="${p.id}">${esc(p.title)}</a></li>`).join("")}</ul>
+        </div>
+        <div class="aside-box">
+          <h3>Pairs well with</h3>
+          <div class="chips">${l.pairs.map(p => LENS[p] ? `<a class="chip" href="#lens-${p}">${esc(LENS[p].n)}</a>` : "").join("")}</div>
+        </div>
+        <div class="aside-box">
+          <h3>Read more</h3>
+          <ul>${l.read.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+        </div>
+      </aside>
+    </div>
+    <nav class="pager" aria-label="More lenses">
+      ${prev ? `<a href="#lens-${prev.id}"><span>Previous</span>← ${esc(prev.n)}</a>` : ""}
+      ${next ? `<a class="nx" href="#lens-${next.id}"><span>Next</span>${esc(next.n)} →</a>` : ""}
+    </nav>`;
+  $("#lens-use").addEventListener("click", () => { toggleLens(id); renderLensDetail(id); });
+  document.querySelectorAll("[data-pc]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    const set = new Set(S.lenses[a.dataset.pc] || []); set.add(id); S.lenses[a.dataset.pc] = [...set];
+    openCase(a.dataset.pc);
+  }));
+}
+
+/* ---------- PROGRESS ---------- */
+function avgScores(sc) { return SKILLS.reduce((a, s) => a + ((sc || {})[s.k] || 0), 0) / SKILLS.length; }
+function skillAverages(hs) {
+  const o = {}; SKILLS.forEach(s => { const v = hs.map(h => (h.scores || {})[s.k]).filter(Boolean); o[s.k] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; });
+  return o;
+}
+function radarSVG(avg, prev) {
+  const R = 92, n = SKILLS.length;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [Math.cos(a) * R * v / 5, Math.sin(a) * R * v / 5]; };
+  const poly = vals => SKILLS.map((s, i) => pt(i, vals[s.k] || 0).map(x => x.toFixed(1)).join(",")).join(" ");
+  let g = "";
+  for (let l = 1; l <= 5; l++) g += `<polygon points="${SKILLS.map((s, i) => pt(i, l).map(x => x.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1"/>`;
+  SKILLS.forEach((s, i) => { const [x, y] = pt(i, 5); g += `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/>`; });
+  const labels = SKILLS.map((s, i) => { const [x, y] = pt(i, 6.1); const anchor = Math.abs(x) < 5 ? "middle" : x > 0 ? "start" : "end"; return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${anchor}">${s.n}</text>`; }).join("");
+  const ticks = [1, 3, 5].map(l => `<text x="4" y="${(-R * l / 5 + 3).toFixed(1)}" style="font-size:9.5px">${LEVELS[l]}</text>`).join("");
+  const has = Object.values(avg).some(v => v > 0);
+  return `<svg class="radar" viewBox="-170 -128 340 252" role="img" aria-label="Skill profile">${g}${ticks}
+    ${prev ? `<polygon points="${poly(prev)}" fill="none" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/>` : ""}
+    ${has ? `<polygon points="${poly(avg)}" fill="var(--blue)" fill-opacity=".18" stroke="var(--blue)" stroke-width="2"/>` +
+      SKILLS.map((s, i) => { const [x, y] = pt(i, avg[s.k]); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--blue)"/>`; }).join("") : ""}
+    ${labels}</svg>`;
+}
+function renderProgress() {
+  const hs = S.history;
+  const recent = hs.slice(-8), earlier = hs.slice(-16, -8);
+  const avg = skillAverages(recent);
+  const prev = earlier.length >= 3 ? skillAverages(earlier) : null;
+  const overall = recent.length ? avgScores(avg) : 0;
+  const ranked = SKILLS.filter(s => avg[s.k] > 0).sort((a, b) => avg[a.k] - avg[b.k]);
+  const weak = ranked[0], strong = ranked[ranked.length - 1];
+  let nextHTML = `<p class="empty">Finish your first rep and this will point you at the habit that will move your level fastest.</p>`;
+  if (weak) {
+    const lens = LENSES.find(l => l.skill === weak.k);
+    const done = new Set(hs.map(h => h.caseId));
+    const cs = CASES.find(c => c.skills[0] === weak.k && !done.has(c.id)) || CASES.find(c => c.skills.includes(weak.k) && !done.has(c.id)) || CASES.find(c => c.skills.includes(weak.k));
+    nextHTML = `<div class="next"><span class="eyebrow">Your next best rep</span>
+      <p style="margin:0;font-size:15.5px">Your weakest habit right now is <span class="mk">${esc(weak.n)}</span> (${LEVELS[Math.round(avg[weak.k])] || "–"}). ${lens ? `Read the <a href="#lens-${lens.id}"><b>${esc(lens.n)}</b></a> guide, then practise it: “${esc(lens.q)}”` : ""}</p>
+      ${cs ? `<div><button class="btn primary" type="button" id="next-go" data-c="${cs.id}" data-l="${lens ? lens.id : ""}">Train “${esc(cs.title)}”</button></div>` : ""}</div>`;
+  }
+  $("#v-progress").innerHTML = `
+    <div class="view-head"><div><div class="eyebrow">Your record</div><h1>Progress</h1><p class="lede">Every answer, critique and VP reply saves automatically${cloud ? " to your account, so it's here on any device you open this on" : ""}. The profile shows your last 8 reps; the dashed line is the 8 before that. Open any rep below to reread its critique.</p></div></div>
+    <div class="stats">
+      <div class="stat"><div class="n">${hs.length}</div><div class="l">Reps done</div></div>
+      <div class="stat"><div class="n">${streak()}</div><div class="l">Day streak</div></div>
+      <div class="stat"><div class="n">${overall ? LEVELS[Math.round(overall)] : "–"}</div><div class="l">Recent level${overall ? " · " + overall.toFixed(1) : ""}</div></div>
+      <div class="stat"><div class="n">${strong ? esc(strong.n) : "–"}</div><div class="l">Strongest habit</div></div>
+    </div>
+    <div class="prog">
+      <div class="panel"><h2>Skill profile</h2>${radarSVG(avg, prev)}${hs.length ? "" : `<p class="note" style="text-align:center;margin:0">Empty until your first critique.</p>`}${nextHTML}</div>
+      <div class="panel"><h2>History</h2>
+        ${hs.length ? `<div class="hist">${hs.slice().reverse().map(h => `<details><summary><span class="d">${fmtDate(h.date)}</span><span class="ttl">${esc(h.title)}<span class="h">${esc(h.headline || "")}</span></span><span class="lvl">${esc(h.level)}</span></summary>${resultHTML(h, false)}</details>`).join("")}</div>`
+          : `<p class="empty">No reps yet. Today's case is waiting on the Train tab. Aim for one rep a day; 20 minutes is enough.</p>`}
+      </div>
+    </div>`;
+  const ng = $("#next-go");
+  if (ng) ng.addEventListener("click", () => {
+    const cid = ng.dataset.c, lid = ng.dataset.l;
+    if (lid) { const set = new Set(S.lenses[cid] || []); set.add(lid); S.lenses[cid] = [...set]; }
+    openCase(cid);
+  });
+}
+
+/* ---------- account sync ---------- */
+function mergeProfile(r) {
+  let changed = false, needPush = false;
+  const remoteH = Array.isArray(r.history) ? r.history.filter(h => h && h.id) : [];
+  const have = new Map(S.history.map(h => [h.id, h]));
+  for (const h of remoteH) {
+    const mine = have.get(h.id);
+    if (!mine) { S.history.push(h); changed = true; }
+    else if ((h.replyOut || "").length > (mine.replyOut || "").length) { Object.assign(mine, h); changed = true; }
+  }
+  if (changed) S.history = sortHist(S.history).slice(-HISTORY_CAP);
+  const rids = new Set(remoteH.map(h => h.id));
+  if (S.history.some(h => !rids.has(h.id))) needPush = true;
+  const rt = Number(r.t) || 0;
+  if (rt > S.profileT) {
+    S.lenses = r.lenses && typeof r.lenses === "object" ? r.lenses : {};
+    S.custom = r.custom || null;
+    if (r.current) S.currentId = r.current;
+    S.profileT = rt; changed = true;
+  } else if (rt < S.profileT) needPush = true;
+  ls.set("history", S.history); ls.set("lenses", S.lenses); ls.set("custom", S.custom); ls.set("current", S.currentId); ls.set("profileT", S.profileT);
+  return { changed, needPush };
+}
+function mergeDrafts(remote) {
+  let changed = false, needPush = false;
+  const keys = new Set([...Object.keys(remote || {}), ...Object.keys(S.drafts)]);
+  for (const k of keys) {
+    const lt = (S.drafts[k] || {})._t || 0, rt = ((remote || {})[k] || {})._t || 0;
+    if (rt > lt) { S.drafts[k] = remote[k]; changed = true; }
+    else if (lt > rt) needPush = true;
+  }
+  ls.set("drafts", S.drafts);
+  return { changed, needPush };
+}
+
+/* ---------- boot ---------- */
+const cl = window.claude;
+const samplePromise = (cl ? cl.use("sample") : Promise.resolve(null)).then(s => { sample = s; }).catch(() => {}).finally(() => { sampleChecked = true; });
+renderStreak(); renderSave(); route();
+
+(async () => {
+  if (!cl) return;
+  try {
+    const [db, user] = await Promise.all([cl.use("db"), cl.use("user")]);
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    const profRef = db.doc("data/users/" + uid + "/profile");
+    const draftRef = db.doc("data/users/" + uid + "/drafts");
+    profileW.attach(profRef); draftsW.attach(draftRef);
+    const slow = setTimeout(() => { saveErr = true; renderSave(); }, 10000);
+    profRef.onSnapshot(snap => {
+      if (snap.metadata.hasPendingWrites) return;
+      if (!snap.metadata.fromCache) { clearTimeout(slow); if (!cloud) { cloud = true; saveErr = false; renderSave(); } }
+      let res = { changed: false, needPush: false };
+      if (snap.exists) res = mergeProfile(snap.data());
+      else if (S.history.length || Object.keys(S.lenses).length || S.custom) res.needPush = true;
+      if (res.changed) refreshQuiet();
+      if (res.needPush && !snap.metadata.fromCache) profileW.schedule(300);
+    }, () => { clearTimeout(slow); cloud = false; renderSave(); });
+    draftRef.onSnapshot(snap => {
+      if (snap.metadata.hasPendingWrites) return;
+      const res = snap.exists ? mergeDrafts(snap.data().drafts) : { changed: false, needPush: Object.keys(S.drafts).length > 0 };
+      if (res.changed && !$("#v-train").hidden) refreshQuiet();
+      if (res.needPush && !snap.metadata.fromCache) draftsW.schedule(300);
+    }, () => {});
+  } catch {}
+})();
+})();
+</script>
+</body>
+</html>
